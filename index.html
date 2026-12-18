@@ -100,7 +100,7 @@
     .wake-info p { margin: 3px 0 0; font-size: 0.75rem; color: var(--muted); }
     .wake-btns { display: flex; gap: 6px; flex-shrink: 0; }
 
-    /* Right Heart Protection Notice */
+    /* Shield notice */
     .shield-box {
       border-radius: 11px; padding: 9px 11px; font-size: 0.78rem;
       margin-bottom: 10px; line-height: 1.4;
@@ -186,18 +186,21 @@
     .action-row { display: flex; gap: 8px; margin-top: 10px; }
     .input {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; width: 100%; outline: none;
+      border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; width: 100%; outline: none;
     }
     .input:focus { border-color: var(--blue); }
+    textarea.input { resize: vertical; min-height: 58px; font-family: inherit; }
     .btn {
       border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.84rem;
       font-weight: 700; cursor: pointer; display: inline-flex; align-items: center;
       justify-content: center; gap: 6px; white-space: nowrap;
     }
     .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
     .btn-primary { background: var(--blue); color: #061322; }
     .btn-amber { background: var(--amber); color: #1c1002; }
     .btn-indigo { background: var(--indigo); color: #0b1120; }
+    .btn-purple { background: rgba(167,139,250,.22); color: #ddd6fe; border: 1px solid rgba(167,139,250,.45); }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-sm { padding: 6px 10px; font-size: 0.75rem; border-radius: 8px; }
 
@@ -212,25 +215,44 @@
     .del-btn { background: none; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 4px; }
     .del-btn:hover { color: var(--red); }
 
-    /* Meds */
+    /* Meds & AI Purpose */
     .med-card {
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-bottom: 8px;
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
     }
     .med-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .med-time {
       background: rgba(167,139,250,.18); color: var(--purple);
-      padding: 3px 8px; border-radius: 8px; font-weight: 700; font-size: 0.8rem;
+      padding: 3px 8px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; white-space: nowrap;
     }
-    .med-name { font-weight: 700; font-size: 0.92rem; margin: 4px 0 2px; }
+    .med-name { font-weight: 700; font-size: 0.94rem; margin: 2px 0; }
     .med-dose { font-size: 0.76rem; color: var(--muted); }
-    .med-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 10px; }
+    .med-purpose {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(167,139,250,.09);
+      border: 1px solid rgba(167,139,250,.28);
+      font-size: 0.77rem;
+      line-height: 1.4;
+      color: #e2e8f0;
+    }
+    .med-purpose-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.7rem; font-weight: 700; color: var(--purple); margin-bottom: 3px;
+    }
+    .med-actions { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; margin-top: 10px; align-items: center; }
     .med-btn {
       padding: 8px; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-weight: 700; font-size: 0.8rem; cursor: pointer;
+      background: var(--surface); color: var(--muted); font-weight: 700; font-size: 0.79rem; cursor: pointer;
     }
     .med-btn.taken-active { background: var(--green); color: #052e16; border-color: var(--green); }
     .med-btn.missed-active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .med-edit-box {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
 
     .toggle-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -365,7 +387,6 @@
 
     <!-- TAB 1: ANA SAYFA -->
     <section id="tab-home" class="tab active">
-      <!-- UYKU & UYANMA KARTI -->
       <div id="wakeBox" class="wake-box">
         <div class="wake-info">
           <h3 id="wakeTitle">☀️ Güne Başlamaya Hazır mısın?</h3>
@@ -377,7 +398,6 @@
         </div>
       </div>
 
-      <!-- GÖSTERGE KARTI -->
       <div class="card">
         <div class="gauge-wrap">
           <div class="ring-box">
@@ -412,7 +432,6 @@
         </div>
       </div>
 
-      <!-- DİNAMİK SAĞ KALP KORUMALI PLAN -->
       <div class="card">
         <div class="card-title">
           <span>🛡️ Dinamik Su & İlaç Planı</span>
@@ -422,7 +441,6 @@
         <div id="planList" class="plan-list"></div>
       </div>
 
-      <!-- HIZLI EKLE -->
       <div class="card">
         <div class="card-title">
           <span>Hızlı Sıvı Ekle</span>
@@ -445,7 +463,6 @@
         </div>
       </div>
 
-      <!-- BUGÜNKÜ KAYITLAR -->
       <div class="card">
         <div class="card-title">
           <span>Bugünkü Kayıtlar</span>
@@ -481,18 +498,21 @@
         <div class="card-title">Yeni İlaç Saati Ekle</div>
         <div class="form-grid" style="margin-bottom:8px;">
           <div class="field">
-            <label>İlaç Adı</label>
-            <input id="newMedName" class="input" placeholder="Ör. Sabah İlacı" />
+            <label>İlaç Adı (Etken / Marka)</label>
+            <input id="newMedName" class="input" placeholder="Ör. Opsumit, Lasix, Beloc" />
           </div>
           <div class="field">
             <label>Doz / Not</label>
-            <input id="newMedDose" class="input" placeholder="Ör. 1 tablet" />
+            <input id="newMedDose" class="input" placeholder="Ör. 10 mg • 1 tablet" />
           </div>
         </div>
         <div class="action-row" style="margin-top:0;">
           <input id="newMedTime" class="input" type="time" value="09:00" />
-          <button class="btn btn-primary" onclick="addMed()">+ İlaç Ekle</button>
+          <button id="addMedBtn" class="btn btn-primary" onclick="addMed()">+ İlaç Ekle (AI ile)</button>
         </div>
+        <p style="font-size:0.72rem; color:var(--muted); margin:8px 0 0;">
+          İlaç eklendiğinde kullanım amacı otomatik belirlenir. Mevcut ilaçları ✏️ butonundan manuel düzenleyebilirsin.
+        </p>
       </div>
     </section>
 
@@ -581,6 +601,18 @@
         </div>
         <div id="sleepChart7" class="chart-7"></div>
         <div id="sleepLogList" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- AI İLAÇ TANIMA AYARI -->
+      <div class="card">
+        <div class="card-title">✨ AI İlaç Bilgi Motoru</div>
+        <div class="field">
+          <label>Opsiyonel Gemini API Anahtarı (Cihazda yerel saklanır)</label>
+          <input id="setGeminiKey" class="input" type="password" placeholder="AIza... (Boş bırakırsan çevrimdışı veritabanı çalışır)" />
+        </div>
+        <p style="font-size:0.73rem; color:var(--muted); margin:6px 0 0;">
+          Anahtar girmezsen dahili çevrimdışı kardiyoloji/PAH ilaç sözlüğü anında çalışır. Anahtar eklersen bilinmeyen tüm ilaçları canlı Gemini AI açıklar.
+        </p>
       </div>
 
       <div class="card">
@@ -690,8 +722,93 @@
       });
     }
 
+    // --- DAHİLİ ÇEVRİMDIŞI İLAÇ BİLGİ MOTORU (PAH / KARDİYOLOJİ / GENEL) ---
+    const OFFLINE_DRUG_DB = [
+      { keys: ['bosentan', 'tracleer', 'diamond', 'pulmo'], purpose: 'Akciğer damarlarını genişleterek pulmoner arter basıncını düşürür (PAH tedavisi • Endotelin reseptör antagonisti).' },
+      { keys: ['macitentan', 'masitentan', 'opsumit'], purpose: 'Akciğer atardamar basıncını azaltmak ve sağ kalp yükünü hafifletmek için kullanılır (PAH tedavisi).' },
+      { keys: ['ambrisentan', 'volibris'], purpose: 'Pulmoner arterleri gevşeterek akciğer tansiyonunu düşürür ve egzersiz kapasitesini destekler (PAH).' },
+      { keys: ['sildenafil', 'revatio', 'viagra', 'degra'], purpose: 'Akciğer damarlarını genişleterek pulmoner basıncı düşüren PDE-5 inhibitörüdür (PAH tedavisi).' },
+      { keys: ['tadalafil', 'adcirca', 'cialis'], purpose: 'Uzun etkili PDE-5 inhibitörü; akciğer damar direncini azaltarak sağ kalbi rahatlatır (PAH).' },
+      { keys: ['riociguat', 'riosiguat', 'adempas'], purpose: 'Akciğer damarlarını genişleten sGC uyarıcısı; pulmoner hipertansiyon tedavisinde kullanılır.' },
+      { keys: ['selexipag', 'seleksipag', 'uptravi'], purpose: 'Prostasiklin reseptör agonisti; akciğer damarlarını genişletip PAH ilerlemesini yavaşlatır.' },
+      { keys: ['iloprost', 'ventavis', 'treprostinil', 'epoprostenol'], purpose: 'Güçlü damar genişletici prostasiklin türevi; akciğer damar basıncını düşürmek için kullanılır.' },
+      { keys: ['furosemid', 'lasix', 'desal', 'furomid', 'torasemid', 'torsemid'], purpose: 'İdrar söktürücü (diüretik); vücuttaki fazla sıvıyı ve ödemi atarak sağ kalbin yükünü azaltır.' },
+      { keys: ['spironolakton', 'aldactone', 'aldactazide', 'eplerenon', 'inspra'], purpose: 'Potasyum tutucu idrar söktürücü; ödemi azaltır ve kalp kası üzerindeki aşırı yükü korur.' },
+      { keys: ['bisoprolol', 'concor', 'soprano'], purpose: 'Beta bloker; kalp atış hızını düzenler, çarpıntıyı azaltır ve kalbin oksijen ihtiyacını düşürür.' },
+      { keys: ['metoprolol', 'beloc', 'sanek'], purpose: 'Beta bloker; kalp ritmini ve tansiyonu dengeler, kalbin daha sakin çalışmasını sağlar.' },
+      { keys: ['karvedilol', 'carvedilol', 'dilatrend', 'kardil'], purpose: 'Kalp yetmezliği ve ritim kontrolünde kullanılan, damarları hafifçe gevşeten beta bloker.' },
+      { keys: ['nebivolol', 'vasoxen', 'nexivol'], purpose: 'Kalp hızını dengeleyen ve damar genişletici etkisi bulunan seçici beta bloker.' },
+      { keys: ['digoksin', 'digoxin'], purpose: 'Kalp kasılma gücünü destekler ve hızlı ritim bozukluklarında kalp hızını kontrol altına alır.' },
+      { keys: ['warfarin', 'coumadin', 'kumadin'], purpose: 'Kan sulandırıcı (antikoagülan); kalp odacıklarında veya damarlarda pıhtı oluşumunu önler (INR takibi gerekir).' },
+      { keys: ['apiksaban', 'apixaban', 'eliquis'], purpose: 'Yeni nesil kan sulandırıcı; damar tıkanıklığı ve pıhtı riskini azaltır.' },
+      { keys: ['rivaroksaban', 'rivaroxaban', 'xarelto'], purpose: 'Yeni nesil kan sulandırıcı; kan pıhtılaşmasını kontrollü şekilde azaltarak pıhtı önler.' },
+      { keys: ['edoksaban', 'lixiana', 'dabigatran', 'pradaxa'], purpose: 'Pıhtı oluşumunu engellemek için kullanılan oral antikoagülan (kan sulandırıcı).' },
+      { keys: ['aspirin', 'coraspin', 'ecopirin', 'asetilsalisilik'], purpose: 'Kan pulcuklarının kümelenmesini önleyen hafif kan sulandırıcı (antiagregan).' },
+      { keys: ['klopidogrel', 'plavix', 'pingel', 'karum'], purpose: 'Damar içi pıhtı oluşumunu engellemek için kullanılan antiagregan ilaç.' },
+      { keys: ['empagliflozin', 'jardiance', 'dapagliflozin', 'forziga'], purpose: 'SGLT2 inhibitörü; böbrekten fazla sıvı ve yük atılımına yardımcı olup kalp fonksiyonlarını korur.' },
+      { keys: ['sakubitril', 'valsartan', 'entresto'], purpose: 'Kalp yetmezliğinde damarları gevşetip kalbin pompalama yükünü hafifleten kombine ilaç.' },
+      { keys: ['ramipril', 'delix', 'perindopril', 'coversyl', 'enalapril'], purpose: 'ACE inhibitörü; damarları gevşeterek tansiyonu ve kalbin pompalama direncini düşürür.' },
+      { keys: ['kandesartan', 'atacand', 'losartan', 'cozaar', 'telmisartan'], purpose: 'ARB grubu ilaç; tansiyonu dengeler ve kalp-damar sistemini korur.' },
+      { keys: ['amlodipin', 'norvasc', 'vasocard', 'diltiazem', 'diltizem'], purpose: 'Kalsiyum kanal blokeri; damarları gevşetir, tansiyonu veya kalp hızını dengeler.' },
+      { keys: ['amiodaron', 'cordarone', 'propafenon', 'rytmonorm'], purpose: 'Antiaritmik ilaç; kalpteki ritim bozukluklarını düzeltmek ve kontrol altında tutmak için kullanılır.' },
+      { keys: ['potasyum', 'kalinor', 'k-dur'], purpose: 'İdrar söktürücü kullanımına bağlı düşebilen potasyum mineralini dengelemek için kullanılır.' },
+      { keys: ['demir', 'ferro', 'gynoferon', 'maltofer', 'ferinject', 'sidefer'], purpose: 'Demir eksikliğini gidererek kanın oksijen taşıma kapasitesini ve enerji düzeyini destekler.' },
+      { keys: ['pantoprazol', 'pantpas', 'pulcet', 'lansoprazol', 'lansor', 'esomeprazol', 'nexium'], purpose: 'Mide koruyucu (PPI); çoklu ilaç kullanımında mide asidini azaltarak mideyi korur.' },
+      { keys: ['magnezyum', 'magnorm', 'magnezinc', 'diasporal'], purpose: 'Kas kramplarını azaltmak ve kalp ritmi için elektrolit dengesini desteklemek amacıyla kullanılır.' },
+      { keys: ['d vitamini', 'devit', 'd-colefor', 'b12', 'dodex', 'benexol'], purpose: 'Vitamin desteği; kemik sağlığı, sinir sistemi ve genel enerji metabolizmasını destekler.' }
+    ];
+
+    function normalizeTr(str) {
+      return String(str || '').toLowerCase()
+        .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ğ/g, 'g')
+        .replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c');
+    }
+
+    function lookupOfflinePurpose(medName) {
+      const norm = normalizeTr(medName);
+      if (!norm) return null;
+      for (const entry of OFFLINE_DRUG_DB) {
+        if (entry.keys.some(k => norm.includes(normalizeTr(k)))) {
+          return { text: entry.purpose, source: 'Dahili AI Sözlük' };
+        }
+      }
+      return null;
+    }
+
+    async function fetchMedicationPurpose(medName) {
+      const apiKey = (state.settings.geminiApiKey || '').trim();
+      const offlineHit = lookupOfflinePurpose(medName);
+
+      // Eğer Gemini API anahtarı varsa ve cihaz çevrimiçiyse canlı AI'ya sor
+      if (apiKey && navigator.onLine) {
+        try {
+          const prompt = `"${medName}" adlı ilacın tıbbi kullanım amacını DORV, ASD, VSD ve Pulmoner Arteriyel Hipertansiyon (PAH) hastası bir kullanıcı için en fazla 2 kısa, anlaşılır Türkçe cümleyle açıkla. Markdown, başlık veya madde işareti kullanma; sadece doğrudan düz metin yaz.`;
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            if (txt) return { text: txt.replace(/\*\*/g, ''), source: 'Gemini AI' };
+          }
+        } catch {}
+      }
+
+      if (offlineHit) return offlineHit;
+
+      return {
+        text: 'Çevrimdışı sözlükte bulunamadı. Özet sekmesine Gemini API anahtarı ekleyerek veya ✏️ Düzenle ile amacını kendin yazabilirsin.',
+        source: 'Bilgi'
+      };
+    }
+
     // --- STATE ---
-    const STORAGE_KEY = 'sividenge_pwa_v3';
+    const STORAGE_KEY = 'sividenge_pwa_v4';
     const SHAPE_ICONS = { glass: '🥛', tea: '🍵', mug: '☕', bottle: '🍼' };
 
     const defaultState = {
@@ -702,12 +819,13 @@
         medWaterMl: 50,
         autoMedWater: true,
         sleepHours: 8,
-        maxHourlyMl: 220,    // Sağ kalp koruması: saatte max güvenli sıvı
-        maxSingleSipMl: 180, // Tek seferde önerilen max yudum
+        maxHourlyMl: 220,
+        maxSingleSipMl: 180,
         soundEnabled: true,
-        voiceEnabled: true
+        voiceEnabled: true,
+        geminiApiKey: ''
       },
-      activeSleepStart: null, // { ts, time, dateKey }
+      activeSleepStart: null,
       cups: [
         { id: 'c1', name: 'İlaç Yudumu', ml: 50, shape: 'glass' },
         { id: 'c2', name: 'İnce Belli Çay', ml: 100, shape: 'tea' },
@@ -717,11 +835,11 @@
         { id: 'c6', name: '0.5L Şişe', ml: 500, shape: 'bottle' }
       ],
       meds: [
-        { id: 'm1', name: 'Sabah İlacı', dose: '1 doz', time: '08:30' },
-        { id: 'm2', name: 'Öğle İlacı', dose: '1 doz', time: '14:00' },
-        { id: 'm3', name: 'Akşam İlacı', dose: '1 doz', time: '21:00' }
+        { id: 'm1', name: 'Sabah İlacı', dose: '1 doz', time: '08:30', purpose: '', purposeSource: '' },
+        { id: 'm2', name: 'Öğle İlacı', dose: '1 doz', time: '14:00', purpose: '', purposeSource: '' },
+        { id: 'm3', name: 'Akşam İlacı', dose: '1 doz', time: '21:00', purpose: '', purposeSource: '' }
       ],
-      days: {} // 'YYYY-MM-DD': { wakeTime, bedTime, sleepMinutes, fluids: [], medStatus: {}, firedAlerts: [] }
+      days: {}
     };
 
     let state = loadState();
@@ -729,10 +847,14 @@
     let arPercent = 75;
     let cameraStream = null;
     let audioCtx = null;
+    let editingMedId = null;
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sividenge_pwa_v2') || localStorage.getItem('sividenge_pwa_v1');
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('sividenge_pwa_v3')
+          || localStorage.getItem('sividenge_pwa_v2')
+          || localStorage.getItem('sividenge_pwa_v1');
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
         return {
@@ -783,7 +905,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+      return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
     }
 
     function showToast(msg) {
@@ -856,13 +978,12 @@
       showToast('Ses testi çalındı 🔊');
     }
 
-    // --- UYKU & UYANMA TAKİBİ ---
+    // --- UYKU & UYANMA ---
     function startSleep() {
       unlockAudio();
       const hm = nowHM();
       state.activeSleepStart = { ts: Date.now(), time: hm, dateKey: todayKey() };
-      const day = getDay();
-      day.bedTime = hm;
+      getDay().bedTime = hm;
       saveState();
       renderAll();
       showToast(`İyi uykular 🌙 (${hm} uyku başlatıldı)`);
@@ -902,14 +1023,13 @@
       showToast(`Uyanma saati ${val} olarak güncellendi`);
     }
 
-    // --- SAĞ KALP KORUMALI DİNAMİK YENİDEN HESAPLAMA ---
+    // --- SAĞ KALP KORUMALI DİNAMİK PLAN ---
     function buildDynamicSafePlan() {
       const day = getDay();
       const { optMl, maxMl, medWaterMl, autoMedWater, sleepHours, maxHourlyMl, maxSingleSipMl } = state.settings;
       const nowMin = hmToMin(nowHM());
       const items = [];
 
-      // 1. İlaçları ekle ve henüz alınmamış ilaçların su bütçesini hesapla
       const medMinutes = [];
       let untakenMedsCount = 0;
       state.meds.forEach(m => {
@@ -934,15 +1054,10 @@
       const reservedMedWater = autoMedWater ? untakenMedsCount * medWaterMl : 0;
       const rawRemainingNeeded = Math.max(0, optMl - totalDrank - reservedMedWater);
 
-      const meta = {
-        status: 'waiting', // waiting | sleeping | done | cutoff | ok | capped
-        text: '',
-        cls: ''
-      };
+      const meta = { status: 'waiting', text: '', cls: '' };
 
       if (state.activeSleepStart) {
         meta.status = 'sleeping';
-        meta.cls = '';
         meta.text = `🌙 Uyku modundasın (${state.activeSleepStart.time} itibarıyla). Uyandığında "☀️ Kalktım" butonuna basarak yeni planı başlat.`;
         items.sort((a, b) => a.min - b.min);
         return { items, meta };
@@ -953,39 +1068,32 @@
         return { items, meta };
       }
 
-      // 2. Kalan uyanık süreyi hesapla (yatmadan 60 dk önce su kesilir)
       const wakeMin = hmToMin(day.wakeTime);
-      const targetSleepH = Number(sleepHours || 8);
-      const awakeHours = Math.max(8, Math.min(20, 24 - targetSleepH));
-      const plannedBedMin = wakeMin + awakeHours * 60;
-      const cutoffMin = Math.min(23 * 60 + 30, plannedBedMin - 60);
+      const awakeHours = Math.max(8, Math.min(20, 24 - Number(sleepHours || 8)));
+      const cutoffMin = Math.min(23 * 60 + 30, wakeMin + awakeHours * 60 - 60);
       const startMin = Math.max(nowMin + 10, wakeMin);
 
       if (totalDrank >= maxMl) {
-        meta.status = 'done';
-        meta.cls = 'warn';
+        meta.status = 'done'; meta.cls = 'warn';
         meta.text = `⚠️ Günlük üst limite (${maxMl} ml) ulaşıldı. Ek su planlanmadı; sadece zorunlu ilaç yudumu al.`;
         items.sort((a, b) => a.min - b.min);
         return { items, meta };
       }
 
       if (rawRemainingNeeded < 40) {
-        meta.status = 'done';
-        meta.cls = 'ok';
-        meta.text = `✅ Optimum hedefe (${optMl} ml) ulaşıldı! Kalan vakitte sadece ilaç suların ve küçük yudumlar yeterli.`;
+        meta.status = 'done'; meta.cls = 'ok';
+        meta.text = `✅ Optimum hedefe (${optMl} ml) ulaşıldı! Kalan vakitte sadece ilaç suların yeterli.`;
         items.sort((a, b) => a.min - b.min);
         return { items, meta };
       }
 
       if (startMin >= cutoffMin) {
-        meta.status = 'cutoff';
-        meta.cls = 'warn';
+        meta.status = 'cutoff'; meta.cls = 'warn';
         meta.text = `🌙 Uyku öncesi 1 saatlik dinlenme penceresindesin (${minToHM(cutoffMin)} sonrası). Gece sağ kalp yükünü artırmamak için kalan ${rawRemainingNeeded} ml zorlanmadı.`;
         items.sort((a, b) => a.min - b.min);
         return { items, meta };
       }
 
-      // 3. SAĞ KALP KORUMA TAVANI (Saatlik max ml & tek sefer max yudum)
       const remainingMin = cutoffMin - startMin;
       const remainingHours = remainingMin / 60;
       const safeHourly = Number(maxHourlyMl || 220);
@@ -997,7 +1105,6 @@
       const deferredMl = isCapped ? Math.round(rawRemainingNeeded - actualToDistribute) : 0;
 
       if (actualToDistribute >= 40) {
-        // İki su arası en az 45 dk bırak (ani yüklenmeyi önle)
         const maxSlotsByTime = Math.max(1, Math.floor(remainingMin / 45) + 1);
         const desiredSlots = Math.ceil(actualToDistribute / safeSip);
         const slotCount = Math.min(maxSlotsByTime, Math.max(1, desiredSlots));
@@ -1006,10 +1113,7 @@
 
         for (let i = 0; i < slotCount; i++) {
           let m = Math.round(startMin + i * stepMin);
-          // İlaç saatine ±15 dk yakınsa 20 dk kaydır
-          if (medMinutes.some(mm => Math.abs(mm - m) <= 15)) {
-            m = Math.min(cutoffMin, m + 20);
-          }
+          if (medMinutes.some(mm => Math.abs(mm - m) <= 15)) m = Math.min(cutoffMin, m + 20);
           const tStr = minToHM(m);
           items.push({
             key: `water_${tStr}_${mlPerSlot}`,
@@ -1024,12 +1128,10 @@
 
         const hourlyRate = Math.round(actualToDistribute / Math.max(0.5, remainingHours));
         if (isCapped) {
-          meta.status = 'capped';
-          meta.cls = 'warn';
-          meta.text = `🛡️ Sağ Kalp Koruması Devrede: Gecikmeyi tek seferde yüklemeden saatlik max ${safeHourly} ml ile sınırlandı. Kalan ${remainingHours.toFixed(1)} saatte ${actualToDistribute} ml planlandı (${deferredMl} ml ertelendi).`;
+          meta.status = 'capped'; meta.cls = 'warn';
+          meta.text = `🛡️ Sağ Kalp Koruması Devrede: Saatlik max ${safeHourly} ml ile sınırlandı. Kalan ${remainingHours.toFixed(1)} saatte ${actualToDistribute} ml planlandı (${deferredMl} ml ertelendi).`;
         } else {
           meta.status = 'ok';
-          meta.cls = '';
           meta.text = `🛡️ Güvenli Tempo: Kalan ${actualToDistribute} ml, ${minToHM(cutoffMin)} saatine kadar ~${hourlyRate} ml/saat hızla ${slotCount} küçük porsiyona yayıldı.`;
         }
       }
@@ -1096,7 +1198,7 @@
       badge.textContent = `Sonraki: ${next.time} (${h > 0 ? h + 's ' + m + 'd' : m + ' dk'})`;
     }
 
-    // --- TABS & ACTIONS ---
+    // --- TABS & FLUID ACTIONS ---
     function switchTab(name) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1154,6 +1256,7 @@
       renderAll();
     }
 
+    // --- İLAÇ İŞLEMLERİ (EKLE / DÜZENLE / AI AMAÇ BUL) ---
     function setMedStatus(medId, status) {
       unlockAudio();
       const day = getDay();
@@ -1183,23 +1286,97 @@
       renderAll();
     }
 
-    function addMed() {
+    async function addMed() {
       const name = document.getElementById('newMedName').value.trim();
       const dose = document.getElementById('newMedDose').value.trim() || '1 doz';
       const time = document.getElementById('newMedTime').value || '09:00';
       if (!name) return showToast('İlaç adı girin');
-      state.meds.push({ id: 'm_' + Date.now(), name, dose, time });
+
+      const btn = document.getElementById('addMedBtn');
+      btn.disabled = true;
+      btn.textContent = 'AI analiz ediyor...';
+
+      const aiRes = await fetchMedicationPurpose(name);
+
+      state.meds.push({
+        id: 'm_' + Date.now(),
+        name,
+        dose,
+        time,
+        purpose: aiRes.text,
+        purposeSource: aiRes.source
+      });
       state.meds.sort((a, b) => a.time.localeCompare(b.time));
+
       document.getElementById('newMedName').value = '';
       document.getElementById('newMedDose').value = '';
+      btn.disabled = false;
+      btn.textContent = '+ İlaç Ekle (AI ile)';
+
       saveState();
       renderAll();
-      showToast('İlaç eklendi ve plan güncellendi');
+      showToast(`${name} eklendi (${aiRes.source})`);
+    }
+
+    function openEditMed(id) {
+      editingMedId = editingMedId === id ? null : id;
+      renderAll();
+    }
+
+    function saveEditMed(id) {
+      const med = state.meds.find(m => m.id === id);
+      if (!med) return;
+      const newName = document.getElementById(`edit_name_${id}`).value.trim();
+      const newDose = document.getElementById(`edit_dose_${id}`).value.trim() || '1 doz';
+      const newTime = document.getElementById(`edit_time_${id}`).value || med.time;
+      const newPurpose = document.getElementById(`edit_purpose_${id}`).value.trim();
+
+      if (!newName) return showToast('İlaç adı boş olamaz');
+
+      const nameChanged = newName !== med.name;
+      med.name = newName;
+      med.dose = newDose;
+      med.time = newTime;
+      med.purpose = newPurpose;
+      if (newPurpose && !med.purposeSource) med.purposeSource = 'Manuel';
+
+      // Ad değiştiyse ve amaç boşsa çevrimdışı sözlükten hemen doldur
+      if (nameChanged && !newPurpose) {
+        const hit = lookupOfflinePurpose(newName);
+        if (hit) { med.purpose = hit.text; med.purposeSource = hit.source; }
+      }
+
+      state.meds.sort((a, b) => a.time.localeCompare(b.time));
+      editingMedId = null;
+      saveState();
+      renderAll();
+      showToast('İlaç güncellendi ve plan yenilendi');
+    }
+
+    async function refreshMedPurposeAI(id) {
+      const med = state.meds.find(m => m.id === id);
+      if (!med) return;
+      // Eğer düzenleme modundaysa güncel yazılan adı baz al
+      const nameInput = document.getElementById(`edit_name_${id}`);
+      const targetName = nameInput ? nameInput.value.trim() || med.name : med.name;
+
+      showToast(`"${targetName}" için AI bilgi aranıyor...`);
+      const aiRes = await fetchMedicationPurpose(targetName);
+      med.purpose = aiRes.text;
+      med.purposeSource = aiRes.source;
+
+      const purposeEl = document.getElementById(`edit_purpose_${id}`);
+      if (purposeEl) purposeEl.value = aiRes.text;
+
+      saveState();
+      renderAll();
+      showToast(`Amaç güncellendi (${aiRes.source})`);
     }
 
     function deleteMed(id) {
       if (!confirm('Bu ilacı listeden silmek istiyor musunuz?')) return;
       state.meds = state.meds.filter(m => m.id !== id);
+      if (editingMedId === id) editingMedId = null;
       saveState();
       renderAll();
     }
@@ -1302,14 +1479,18 @@
       const sleepHours = Math.max(4, Math.min(14, Number(document.getElementById('setSleepHours').value) || 8));
       const maxHourlyMl = Math.max(100, Math.min(350, Number(document.getElementById('setMaxHourly').value) || 220));
       const maxSingleSipMl = Math.max(80, Math.min(250, Number(document.getElementById('setMaxSip').value) || 180));
-      state.settings = { ...state.settings, minMl, optMl, maxMl, medWaterMl, sleepHours, maxHourlyMl, maxSingleSipMl };
+      const geminiApiKey = document.getElementById('setGeminiKey').value.trim();
+
+      state.settings = { ...state.settings, minMl, optMl, maxMl, medWaterMl, sleepHours, maxHourlyMl, maxSingleSipMl, geminiApiKey };
       saveState();
       renderAll();
-      showToast('Ayarlar ve koruma limitleri kaydedildi');
+      showToast('Tüm ayarlar kaydedildi');
     }
 
     function exportJSON() {
-      downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), `sividenge-yedek-${todayKey()}.json`);
+      const safeCopy = structuredClone(state);
+      safeCopy.settings.geminiApiKey = ''; // Güvenlik: API anahtarını yedeğe yazma
+      downloadBlob(new Blob([JSON.stringify(safeCopy, null, 2)], { type: 'application/json' }), `sividenge-yedek-${todayKey()}.json`);
     }
 
     function importJSON(e) {
@@ -1320,7 +1501,9 @@
         try {
           const data = JSON.parse(r.result);
           if (!data.settings || !data.days) throw new Error();
+          const currentKey = state.settings.geminiApiKey || '';
           state = data;
+          if (!state.settings.geminiApiKey) state.settings.geminiApiKey = currentKey;
           saveState();
           renderAll();
           showToast('Yedek yüklendi');
@@ -1434,7 +1617,7 @@
     }
 
     function renderAll() {
-      const { minMl, optMl, maxMl, medWaterMl, autoMedWater, sleepHours, maxHourlyMl, maxSingleSipMl, soundEnabled, voiceEnabled } = state.settings;
+      const { minMl, optMl, maxMl, medWaterMl, autoMedWater, sleepHours, maxHourlyMl, maxSingleSipMl, soundEnabled, voiceEnabled, geminiApiKey } = state.settings;
       const day = getDay();
       const total = day.fluids.reduce((a, b) => a + b.ml, 0);
 
@@ -1488,7 +1671,7 @@
       fill.style.width = `${Math.min(100, (total / Math.max(maxMl, 1)) * 100)}%`;
       fill.style.background = color;
 
-      // Meds
+      // Meds summary
       const takenCount = state.meds.filter(m => day.medStatus[m.id] === 'taken').length;
       document.getElementById('medSummaryMini').textContent = `${takenCount} / ${state.meds.length}`;
       document.getElementById('medProgressText').textContent = `${takenCount} / ${state.meds.length} Alındı`;
@@ -1505,18 +1688,65 @@
           <div class="log-right"><strong style="color:var(--blue)">+${f.ml} ml</strong><button class="del-btn" onclick="deleteFluid('${f.id}')">✕</button></div>
         </div>`).join('') : '<div class="empty">Bugün henüz sıvı kaydı girilmedi.</div>';
 
+      // Meds list with inline editor + AI purpose
       document.getElementById('medList').innerHTML = state.meds.length ? state.meds.map(m => {
         const st = day.medStatus[m.id];
+        const isEditing = editingMedId === m.id;
+        const purposeHtml = m.purpose
+          ? `<div class="med-purpose">
+               <div class="med-purpose-head">
+                 <span>✨ Kullanım Amacı (${escapeHtml(m.purposeSource || 'AI')})</span>
+                 <button class="del-btn" style="font-size:0.72rem; padding:0; color:var(--purple);" onclick="refreshMedPurposeAI('${m.id}')">↻ Yenile</button>
+               </div>
+               <div>${escapeHtml(m.purpose)}</div>
+             </div>`
+          : `<div style="margin-top:8px;">
+               <button class="btn btn-purple btn-sm" style="width:100%" onclick="refreshMedPurposeAI('${m.id}')">✨ AI ile Kullanım Amacını Belirt</button>
+             </div>`;
+
+        const editFormHtml = isEditing ? `
+          <div class="med-edit-box">
+            <div class="form-grid">
+              <div class="field">
+                <label>İlaç Adı</label>
+                <input id="edit_name_${m.id}" class="input" value="${escapeHtml(m.name)}" />
+              </div>
+              <div class="field">
+                <label>Saat</label>
+                <input id="edit_time_${m.id}" class="input" type="time" value="${escapeHtml(m.time)}" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Doz / Not</label>
+              <input id="edit_dose_${m.id}" class="input" value="${escapeHtml(m.dose)}" />
+            </div>
+            <div class="field">
+              <label>Kullanım Amacı (AI veya Manuel)</label>
+              <textarea id="edit_purpose_${m.id}" class="input" placeholder="Boş bırakırsan AI sözlükten otomatik bulur">${escapeHtml(m.purpose || '')}</textarea>
+            </div>
+            <div class="action-row" style="margin-top:0;">
+              <button class="btn btn-purple btn-sm" onclick="refreshMedPurposeAI('${m.id}')">✨ AI Bul</button>
+              <button class="btn btn-primary btn-sm" style="flex:1" onclick="saveEditMed('${m.id}')">💾 Kaydet</button>
+              <button class="btn btn-ghost btn-sm" onclick="openEditMed('${m.id}')">İptal</button>
+            </div>
+          </div>` : '';
+
         return `
           <div class="med-card">
             <div class="med-top">
-              <div><div class="med-name">${escapeHtml(m.name)}</div><div class="med-dose">${escapeHtml(m.dose)}</div></div>
+              <div>
+                <div class="med-name">${escapeHtml(m.name)}</div>
+                <div class="med-dose">${escapeHtml(m.dose)}</div>
+              </div>
               <div class="med-time">⏰ ${escapeHtml(m.time)}</div>
             </div>
+            ${!isEditing ? purposeHtml : ''}
+            ${editFormHtml}
             <div class="med-actions">
               <button class="med-btn ${st === 'taken' ? 'taken-active' : ''}" onclick="setMedStatus('${m.id}', 'taken')">✓ İçtim</button>
               <button class="med-btn ${st === 'missed' ? 'missed-active' : ''}" onclick="setMedStatus('${m.id}', 'missed')">✕ İçmedim</button>
-              <button class="del-btn" onclick="deleteMed('${m.id}')">🗑</button>
+              <button class="del-btn" onclick="openEditMed('${m.id}')" title="Düzenle">✏️</button>
+              <button class="del-btn" onclick="deleteMed('${m.id}')" title="Sil">🗑</button>
             </div>
           </div>`;
       }).join('') : '<div class="empty">Henüz ilaç saati eklenmedi.</div>';
@@ -1535,6 +1765,7 @@
       document.getElementById('setMaxHourly').value = maxHourlyMl;
       document.getElementById('setMaxSip').value = maxSingleSipMl;
       document.getElementById('setWakeTime').value = day.wakeTime || '';
+      document.getElementById('setGeminiKey').value = geminiApiKey || '';
       document.getElementById('soundToggle').checked = soundEnabled;
       document.getElementById('voiceToggle').checked = voiceEnabled;
     }
@@ -1542,7 +1773,7 @@
     renderAll();
     populateArSelect();
     setInterval(checkScheduledAlerts, 15000);
-    setInterval(renderPlan, 60000); // Her dakika dinamik planı tazele
+    setInterval(renderPlan, 60000);
   </script>
 </body>
 </html>
