@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SıvıDenge" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>SıvıDenge • Akıllı Sıvı, İlaç & Uyku Takibi</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --border: #263554;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --indigo: #818cf8;
+      --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px calc(92px + var(--safe-bottom));
+    }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .brand h1 { font-size: 1.15rem; margin: 0; }
+    .brand p { font-size: 0.74rem; color: var(--muted); margin: 2px 0 0; }
+    .date-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 999px; font-size: 0.75rem; color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 0.82rem; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.6px;
+      margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* Alarm Banner */
+    .alarm-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(56,189,248,.22), rgba(167,139,250,.22));
+      border: 1.5px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      animation: pulseBorder 1.4s infinite;
+    }
+    .alarm-banner.show { display: block; }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56,189,248,.35); }
+      50% { box-shadow: 0 0 0 8px rgba(56,189,248,0); }
+    }
+
+    /* Sleep / Wake Card */
+    .wake-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(135deg, rgba(245,158,11,.13), rgba(56,189,248,.1));
+      border: 1px solid rgba(245,158,11,.35);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .wake-box.sleeping {
+      background: linear-gradient(135deg, rgba(129,140,248,.2), rgba(30,41,59,.4));
+      border-color: rgba(129,140,248,.55);
+    }
+    .wake-info { min-width: 0; flex: 1; }
+    .wake-info h3 { margin: 0; font-size: 0.92rem; }
+    .wake-info p { margin: 3px 0 0; font-size: 0.75rem; color: var(--muted); }
+    .wake-btns { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Right Heart Protection Notice */
+    .shield-box {
+      border-radius: 11px; padding: 9px 11px; font-size: 0.78rem;
+      margin-bottom: 10px; line-height: 1.4;
+      background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.28); color: var(--text);
+    }
+    .shield-box.warn {
+      background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.45); color: #fde68a;
+    }
+    .shield-box.ok {
+      background: rgba(34,197,94,.13); border-color: rgba(34,197,94,.38); color: #bbf7d0;
+    }
+
+    /* Gauge */
+    .gauge-wrap { display: flex; align-items: center; gap: 16px; }
+    .ring-box { position: relative; width: 128px; height: 128px; flex-shrink: 0; }
+    .ring-box svg { transform: rotate(-90deg); width: 128px; height: 128px; }
+    .ring-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    }
+    .ring-val { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+    .ring-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .gauge-info { flex: 1; min-width: 0; }
+    .status-badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; margin-bottom: 6px;
+    }
+    .st-low { background: rgba(56,189,248,.16); color: var(--blue); }
+    .st-ok { background: rgba(34,197,94,.16); color: var(--green); }
+    .st-warn { background: rgba(245,158,11,.18); color: var(--amber); }
+    .st-over { background: rgba(239,68,68,.18); color: var(--red); }
+
+    .stat-row {
+      display: flex; justify-content: space-between; font-size: 0.81rem;
+      padding: 3px 0; color: var(--muted);
+    }
+    .stat-row strong { color: var(--text); }
+
+    .band-bar {
+      position: relative; height: 10px; background: var(--surface-2);
+      border-radius: 999px; overflow: hidden; margin-top: 12px;
+    }
+    .band-fill { height: 100%; border-radius: 999px; transition: width .25s ease, background .25s ease; }
+    .band-ticks {
+      display: flex; justify-content: space-between;
+      font-size: 0.7rem; color: var(--muted); margin-top: 5px;
+    }
+
+    /* Plan timeline */
+    .plan-list { display: flex; flex-direction: column; gap: 6px; max-height: 250px; overflow-y: auto; }
+    .plan-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 0.81rem;
+    }
+    .plan-item.is-next { border-color: var(--blue); background: rgba(56,189,248,.12); }
+    .plan-item.is-past { opacity: 0.52; }
+    .plan-time { font-weight: 800; color: var(--blue); min-width: 44px; }
+    .plan-item.is-med .plan-time { color: var(--purple); }
+    .plan-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Buttons & Inputs */
+    .ratio-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .ratio-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 0; border-radius: 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .ratio-btn.active { background: rgba(56,189,248,.18); border-color: var(--blue); color: var(--blue); }
+
+    .cups-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .cup-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 12px; padding: 10px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .cup-btn:active { transform: scale(0.97); }
+    .cup-ico { font-size: 1.3rem; width: 30px; text-align: center; }
+    .cup-meta { min-width: 0; }
+    .cup-name { font-size: 0.83rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cup-ml { font-size: 0.75rem; color: var(--blue); font-weight: 700; }
+
+    .action-row { display: flex; gap: 8px; margin-top: 10px; }
+    .input {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; width: 100%; outline: none;
+    }
+    .input:focus { border-color: var(--blue); }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.84rem;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue); color: #061322; }
+    .btn-amber { background: var(--amber); color: #1c1002; }
+    .btn-indigo { background: var(--indigo); color: #0b1120; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.75rem; border-radius: 8px; }
+
+    .log-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 0; border-bottom: 1px solid rgba(38,53,84,.6); font-size: 0.83rem;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-left { display: flex; flex-direction: column; }
+    .log-time { font-size: 0.72rem; color: var(--muted); }
+    .log-right { display: flex; align-items: center; gap: 10px; }
+    .del-btn { background: none; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 4px; }
+    .del-btn:hover { color: var(--red); }
+
+    /* Meds */
+    .med-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 8px;
+    }
+    .med-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .med-time {
+      background: rgba(167,139,250,.18); color: var(--purple);
+      padding: 3px 8px; border-radius: 8px; font-weight: 700; font-size: 0.8rem;
+    }
+    .med-name { font-weight: 700; font-size: 0.92rem; margin: 4px 0 2px; }
+    .med-dose { font-size: 0.76rem; color: var(--muted); }
+    .med-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 10px; }
+    .med-btn {
+      padding: 8px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
+    .med-btn.taken-active { background: var(--green); color: #052e16; border-color: var(--green); }
+    .med-btn.missed-active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; background: var(--surface-2); border-radius: 10px;
+      font-size: 0.82rem; margin-bottom: 8px;
+    }
+    .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #334155; border-radius: 999px; cursor: pointer; transition: .2s; }
+    .slider:before {
+      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; transition: .2s;
+    }
+    .switch input:checked + .slider { background: var(--blue); }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+
+    /* AR Camera */
+    .ar-stage {
+      position: relative; width: 100%; height: 330px;
+      background: radial-gradient(circle at center, #162238 0%, #090e1a 100%);
+      border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+      touch-action: none; user-select: none;
+    }
+    .ar-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ar-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(56,189,248,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .ar-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .ar-cup-frame {
+      position: relative; width: 170px; height: 225px;
+      border: 2.5px dashed rgba(56,189,248,.85);
+      border-radius: 10px 10px 28px 28px;
+      box-shadow: 0 0 0 9999px rgba(11,17,32,.38);
+      overflow: hidden;
+    }
+    .ar-cup-frame.shape-tea { width: 130px; height: 200px; border-radius: 26px 26px 34px 34px; }
+    .ar-cup-frame.shape-mug { width: 180px; height: 195px; border-radius: 10px 10px 18px 18px; }
+    .ar-cup-frame.shape-bottle { width: 120px; height: 260px; border-radius: 28px 28px 14px 14px; }
+    .ar-liquid {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(180deg, rgba(56,189,248,.48), rgba(14,165,233,.25));
+      border-top: 3px solid #38bdf8;
+      box-shadow: 0 -2px 14px rgba(56,189,248,.65);
+    }
+    .ar-ticks {
+      position: absolute; right: 6px; top: 0; bottom: 0;
+      display: flex; flex-direction: column; justify-content: space-between;
+      font-size: 0.65rem; color: rgba(241,245,249,.85); padding: 4px 0; font-weight: 700;
+      text-shadow: 0 1px 3px #000;
+    }
+    .ar-readout {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(11,17,32,.78); border: 1px solid rgba(56,189,248,.45);
+      border-radius: 10px; padding: 6px 10px; font-size: 0.85rem; font-weight: 800; color: var(--blue);
+    }
+    .ar-hint {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(11,17,32,.75); padding: 4px 10px; border-radius: 999px;
+      font-size: 0.7rem; color: var(--text); white-space: nowrap;
+    }
+
+    /* Charts */
+    .chart-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 130px; padding-top: 14px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .bar-track { width: 100%; max-width: 28px; height: 90px; background: var(--surface-2); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+    .bar-val { width: 100%; border-radius: 6px 6px 0 0; transition: height .3s; }
+    .bar-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 5px; }
+    .bar-num { font-size: 0.64rem; color: var(--text); margin-bottom: 3px; }
+
+    /* Bottom nav */
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(19,28,49,.95); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(8px + var(--safe-bottom));
+      z-index: 50;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.67rem; font-weight: 600; cursor: pointer; padding: 4px 2px;
+    }
+    .nav-btn span.ico { font-size: 1.2rem; line-height: 1; }
+    .nav-btn.active { color: var(--blue); }
+
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      background: #1e293b; border: 1px solid var(--blue); color: var(--text);
+      padding: 9px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      transition: transform .25s ease; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    .empty { text-align: center; color: var(--muted); font-size: 0.81rem; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>💧 SıvıDenge</h1>
+        <p>DORV • ASD/VSD • PAH • Sağ Kalp Korumalı</p>
+      </div>
+      <div id="todayBadge" class="date-pill"></div>
+    </header>
+
+    <!-- AKTİF SESLİ ALARM BANDI -->
+    <div id="alarmBanner" class="alarm-banner">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <strong id="alarmTitle" style="font-size:0.92rem;">🔔 Hatırlatma</strong>
+          <div id="alarmDesc" style="font-size:0.78rem; color:var(--muted); margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="alarmActionBtn" class="btn btn-primary btn-sm">Tamamla</button>
+          <button class="btn btn-ghost btn-sm" onclick="dismissAlarm()">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: ANA SAYFA -->
+    <section id="tab-home" class="tab active">
+      <!-- UYKU & UYANMA KARTI -->
+      <div id="wakeBox" class="wake-box">
+        <div class="wake-info">
+          <h3 id="wakeTitle">☀️ Güne Başlamaya Hazır mısın?</h3>
+          <p id="wakeSubtitle">Uyandığında bas; sağ kalbi yormadan suyu yayalım.</p>
+        </div>
+        <div class="wake-btns">
+          <button id="wakeBtn" class="btn btn-amber btn-sm" onclick="markWakeUp()">☀️ Kalktım</button>
+          <button id="sleepBtn" class="btn btn-indigo btn-sm" onclick="startSleep()">🌙 Yatıyorum</button>
+        </div>
+      </div>
+
+      <!-- GÖSTERGE KARTI -->
+      <div class="card">
+        <div class="gauge-wrap">
+          <div class="ring-box">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#1c2842" stroke-width="11"/>
+              <circle id="ringProgress" cx="60" cy="60" r="50" fill="none" stroke="#38bdf8"
+                      stroke-width="11" stroke-linecap="round"
+                      stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+            </svg>
+            <div class="ring-center">
+              <div id="totalMl" class="ring-val">0 ml</div>
+              <div id="targetLabel" class="ring-sub">Hedef: 1750</div>
+            </div>
+          </div>
+
+          <div class="gauge-info">
+            <div id="statusBadge" class="status-badge st-low">Alt Sınır Altında</div>
+            <div class="stat-row"><span>Üst Limite Kalan:</span><strong id="remainMax">2000 ml</strong></div>
+            <div class="stat-row"><span>İdeal Hedefe:</span><strong id="remainOpt">1750 ml</strong></div>
+            <div class="stat-row"><span>Bugünkü İlaçlar:</span><strong id="medSummaryMini">0 / 0</strong></div>
+          </div>
+        </div>
+
+        <div class="band-bar">
+          <div id="bandFill" class="band-fill" style="width:0%; background:var(--blue)"></div>
+        </div>
+        <div class="band-ticks">
+          <span>0</span>
+          <span id="tickMin">Alt: 1500</span>
+          <span id="tickOpt">Opt: 1750</span>
+          <span id="tickMax">Tavan: 2000</span>
+        </div>
+      </div>
+
+      <!-- DİNAMİK SAĞ KALP KORUMALI PLAN -->
+      <div class="card">
+        <div class="card-title">
+          <span>🛡️ Dinamik Su & İlaç Planı</span>
+          <span id="nextReminderBadge" style="color:var(--blue); font-size:0.74rem;">Plan bekleniyor</span>
+        </div>
+        <div id="shieldStatus" class="shield-box" style="display:none;"></div>
+        <div id="planList" class="plan-list"></div>
+      </div>
+
+      <!-- HIZLI EKLE -->
+      <div class="card">
+        <div class="card-title">
+          <span>Hızlı Sıvı Ekle</span>
+          <button class="btn btn-ghost btn-sm" onclick="switchTab('camera')">📷 AR Ölç</button>
+        </div>
+
+        <div class="ratio-bar">
+          <button class="ratio-btn" data-r="0.25" onclick="setRatio(0.25)">%25</button>
+          <button class="ratio-btn" data-r="0.5" onclick="setRatio(0.5)">%50</button>
+          <button class="ratio-btn" data-r="0.75" onclick="setRatio(0.75)">%75</button>
+          <button class="ratio-btn active" data-r="1" onclick="setRatio(1)">%100</button>
+        </div>
+
+        <div id="quickCupsGrid" class="cups-grid"></div>
+
+        <div class="action-row">
+          <input id="customMlInput" class="input" type="number" inputmode="numeric" placeholder="Özel ml (ör. 120)" min="5" max="2000" />
+          <button class="btn btn-primary" onclick="addCustomMl()">+ Ekle</button>
+          <button class="btn btn-ghost" onclick="undoLastFluid()" title="Geri al">↩</button>
+        </div>
+      </div>
+
+      <!-- BUGÜNKÜ KAYITLAR -->
+      <div class="card">
+        <div class="card-title">
+          <span>Bugünkü Kayıtlar</span>
+          <span id="logCount" style="color:var(--text)">0 kayıt</span>
+        </div>
+        <div id="fluidLogList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: İLAÇLAR -->
+    <section id="tab-meds" class="tab">
+      <div class="card">
+        <div class="card-title">
+          <span>Günlük İlaç Takibi</span>
+          <span id="medProgressText" style="color:var(--blue)">0 / 0 Alındı</span>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>"İçtim" deyince otomatik su ekle</strong>
+            <div style="font-size:0.72rem; color:var(--muted)">Her ilaç için <span id="medWaterLbl">50</span> ml bütçeye işlenir</div>
+          </div>
+          <label class="switch">
+            <input id="autoMedWaterToggle" type="checkbox" onchange="toggleSetting('autoMedWater', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div id="medList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Yeni İlaç Saati Ekle</div>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="field">
+            <label>İlaç Adı</label>
+            <input id="newMedName" class="input" placeholder="Ör. Sabah İlacı" />
+          </div>
+          <div class="field">
+            <label>Doz / Not</label>
+            <input id="newMedDose" class="input" placeholder="Ör. 1 tablet" />
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:0;">
+          <input id="newMedTime" class="input" type="time" value="09:00" />
+          <button class="btn btn-primary" onclick="addMed()">+ İlaç Ekle</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KAMERA AR -->
+    <section id="tab-camera" class="tab">
+      <div class="card">
+        <div class="card-title">
+          <span>Canlı Kamera AR Bardak Ölçer</span>
+          <button id="camToggleBtn" class="btn btn-ghost btn-sm" onclick="toggleCamera()">Kamerayı Başlat</button>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>Referans Bardak Kalıbı Seç</label>
+          <select id="arCupSelect" class="input" onchange="updateArUI()"></select>
+        </div>
+
+        <div id="arStage" class="ar-stage">
+          <video id="arVideo" class="ar-video" autoplay playsinline muted></video>
+          <div class="ar-grid"></div>
+          <div class="ar-readout" id="arReadout">150 ml (%75)</div>
+          <div class="ar-overlay">
+            <div id="arCupFrame" class="ar-cup-frame">
+              <div id="arLiquid" class="ar-liquid" style="height:75%"></div>
+              <div class="ar-ticks">
+                <span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span>
+              </div>
+            </div>
+          </div>
+          <div class="ar-hint">Çizgiyi ayarlamak için ekranda yukarı/aşağı sürükle</div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <input id="arRange" type="range" min="5" max="100" value="75" style="width:100%; accent-color:#38bdf8;" oninput="setArPercent(this.value)" />
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" style="flex:1" onclick="commitArMeasurement()">
+            <span id="arCommitText">Günlüğe Ekle (+150 ml)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BARDAKLARIM -->
+    <section id="tab-cups" class="tab">
+      <div class="card">
+        <div class="card-title">Kişisel Bardak Kütüphanesi</div>
+        <div id="cupsManageList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Yeni Bardak / Kap Ekle</div>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="field">
+            <label>Bardak Adı</label>
+            <input id="newCupName" class="input" placeholder="Ör. Mavi Kupa" />
+          </div>
+          <div class="field">
+            <label>Tam Hacim (ml)</label>
+            <input id="newCupMl" class="input" type="number" inputmode="numeric" placeholder="Ör. 330" min="10" max="2000" />
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:0;">
+          <select id="newCupShape" class="input">
+            <option value="glass">🥛 Su Bardağı Kalıbı</option>
+            <option value="tea">🍵 Çay Bardağı Kalıbı</option>
+            <option value="mug">☕ Kupa Kalıbı</option>
+            <option value="bottle">🍼 Şişe Kalıbı</option>
+          </select>
+          <button class="btn btn-primary" onclick="addCup()">+ Kaydet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ÖZET & AYARLAR -->
+    <section id="tab-settings" class="tab">
+      <div class="card">
+        <div class="card-title">Son 7 Gün Sıvı Özeti (ml)</div>
+        <div id="chart7" class="chart-7"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🌙 Son 7 Gün Uyku Takibi</span>
+          <span id="avgSleepBadge" style="color:var(--indigo); font-size:0.75rem;">Ort: -</span>
+        </div>
+        <div id="sleepChart7" class="chart-7"></div>
+        <div id="sleepLogList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔊 Sesli Hatırlatma & Uyku Ayarları</div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Zil Sesi (Web Audio)</strong>
+            <div style="font-size:0.72rem; color:var(--muted)">İlaç ve su için ayrı melodiler</div>
+          </div>
+          <label class="switch">
+            <input id="soundToggle" type="checkbox" onchange="toggleSetting('soundEnabled', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Türkçe Sesli Okuma</strong>
+            <div style="font-size:0.72rem; color:var(--muted)">İlaç adını veya içilecek ml'yi sesli söyler</div>
+          </div>
+          <label class="switch">
+            <input id="voiceToggle" type="checkbox" onchange="toggleSetting('voiceEnabled', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="field">
+            <label>Hedef Uyku (saat)</label>
+            <input id="setSleepHours" class="input" type="number" min="4" max="14" step="0.5" />
+          </div>
+          <div class="field">
+            <label>Bugün Uyanma Saati</label>
+            <input id="setWakeTime" class="input" type="time" onchange="manualWakeTime(this.value)" />
+          </div>
+          <div class="field">
+            <label>Saatlik Güvenli Tavan (ml)</label>
+            <input id="setMaxHourly" class="input" type="number" min="100" max="350" step="10" />
+          </div>
+          <div class="field">
+            <label>Tek Sefer Max Yudum (ml)</label>
+            <input id="setMaxSip" class="input" type="number" min="80" max="250" step="10" />
+          </div>
+        </div>
+
+        <div class="action-row" style="margin-top:4px;">
+          <button class="btn btn-ghost" style="flex:1" onclick="testAudioAlert()">🔊 Sesi Test Et</button>
+          <button class="btn btn-primary" style="flex:1" onclick="requestNotifPerm()">🔔 Bildirim İzni</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Sıvı Bütçesi (29 Yaş • 179 cm • 64 kg)</div>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="field">
+            <label>Alt Sınır (ml)</label>
+            <input id="setMin" class="input" type="number" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label>Optimum Hedef (ml)</label>
+            <input id="setOpt" class="input" type="number" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label>Üst Tavan (ml)</label>
+            <input id="setMax" class="input" type="number" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label>İlaç Suyu (ml)</label>
+            <input id="setMedWater" class="input" type="number" inputmode="numeric" />
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="saveSettings()">Tüm Ayarları Kaydet</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Veri Yedekleme & Rapor</div>
+        <div class="action-row" style="margin-top:0; flex-wrap:wrap;">
+          <button class="btn btn-ghost" style="flex:1" onclick="exportCSV()">📊 CSV Rapor</button>
+          <button class="btn btn-ghost" style="flex:1" onclick="exportJSON()">💾 JSON Yedek</button>
+          <label class="btn btn-ghost" style="flex:1; cursor:pointer;">
+            📂 Yedek Yükle
+            <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ALT MENÜ -->
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">💧</span><span>Sıvı</span></button>
+    <button class="nav-btn" data-tab="meds" onclick="switchTab('meds')"><span class="ico">💊</span><span>İlaçlar</span></button>
+    <button class="nav-btn" data-tab="camera" onclick="switchTab('camera')"><span class="ico">📷</span><span>AR Ölç</span></button>
+    <button class="nav-btn" data-tab="cups" onclick="switchTab('cups')"><span class="ico">🥛</span><span>Bardaklar</span></button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span><span>Özet</span></button>
+  </nav>
+
+  <script>
+    // --- SERVICE WORKER ---
+    let swRegistration = null;
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => { swRegistration = reg; })
+          .catch(() => {});
+      });
+    }
+
+    // --- STATE ---
+    const STORAGE_KEY = 'sividenge_pwa_v3';
+    const SHAPE_ICONS = { glass: '🥛', tea: '🍵', mug: '☕', bottle: '🍼' };
+
+    const defaultState = {
+      settings: {
+        minMl: 1500,
+        optMl: 1750,
+        maxMl: 2000,
+        medWaterMl: 50,
+        autoMedWater: true,
+        sleepHours: 8,
+        maxHourlyMl: 220,    // Sağ kalp koruması: saatte max güvenli sıvı
+        maxSingleSipMl: 180, // Tek seferde önerilen max yudum
+        soundEnabled: true,
+        voiceEnabled: true
+      },
+      activeSleepStart: null, // { ts, time, dateKey }
+      cups: [
+        { id: 'c1', name: 'İlaç Yudumu', ml: 50, shape: 'glass' },
+        { id: 'c2', name: 'İnce Belli Çay', ml: 100, shape: 'tea' },
+        { id: 'c3', name: 'Su Bardağı', ml: 200, shape: 'glass' },
+        { id: 'c4', name: 'Kupa / Kahve', ml: 250, shape: 'mug' },
+        { id: 'c5', name: 'Büyük Bardak', ml: 300, shape: 'glass' },
+        { id: 'c6', name: '0.5L Şişe', ml: 500, shape: 'bottle' }
+      ],
+      meds: [
+        { id: 'm1', name: 'Sabah İlacı', dose: '1 doz', time: '08:30' },
+        { id: 'm2', name: 'Öğle İlacı', dose: '1 doz', time: '14:00' },
+        { id: 'm3', name: 'Akşam İlacı', dose: '1 doz', time: '21:00' }
+      ],
+      days: {} // 'YYYY-MM-DD': { wakeTime, bedTime, sleepMinutes, fluids: [], medStatus: {}, firedAlerts: [] }
+    };
+
+    let state = loadState();
+    let activeRatio = 1;
+    let arPercent = 75;
+    let cameraStream = null;
+    let audioCtx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sividenge_pwa_v2') || localStorage.getItem('sividenge_pwa_v1');
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+          activeSleepStart: parsed.activeSleepStart || null,
+          cups: Array.isArray(parsed.cups) && parsed.cups.length ? parsed.cups : structuredClone(defaultState.cups),
+          meds: Array.isArray(parsed.meds) ? parsed.meds : structuredClone(defaultState.meds),
+          days: parsed.days || {}
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function todayKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function getDay(key = todayKey()) {
+      if (!state.days[key]) state.days[key] = { wakeTime: null, bedTime: null, sleepMinutes: null, fluids: [], medStatus: {}, firedAlerts: [] };
+      if (!state.days[key].firedAlerts) state.days[key].firedAlerts = [];
+      return state.days[key];
+    }
+
+    function nowHM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function hmToMin(hm) {
+      const [h, m] = hm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minToHM(totalMin) {
+      const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+      return `${String(Math.floor(m / 60)).padStart(2,'0')}:${String(m % 60).padStart(2,'0')}`;
+    }
+
+    function fmtDuration(mins) {
+      if (!mins || mins <= 0) return '-';
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return m ? `${h} sa ${m} dk` : `${h} sa`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // --- AUDIO & NOTIFICATIONS ---
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playChime(type = 'water') {
+      if (!state.settings.soundEnabled) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      const notes = type === 'med' ? [659.25, 880, 1046.5] : [523.25, 659.25];
+      const now = audioCtx.currentTime;
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type === 'med' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.22);
+        gain.gain.setValueAtTime(0.001, now + i * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + i * 0.22 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.22);
+        osc.stop(now + i * 0.22 + 0.48);
+      });
+    }
+
+    function speakTR(text) {
+      if (!state.settings.voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'tr-TR';
+        u.rate = 0.98;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    async function requestNotifPerm() {
+      unlockAudio();
+      if (!('Notification' in window)) return showToast('Tarayıcı bildirim desteklemiyor');
+      const perm = await Notification.requestPermission();
+      showToast(perm === 'granted' ? 'Bildirim izni açıldı 🔔' : 'Bildirim izni verilmedi');
+    }
+
+    function sendSystemNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (swRegistration?.showNotification) swRegistration.showNotification(title, { body, vibrate: [200, 100, 200] });
+      else new Notification(title, { body });
+    }
+
+    function testAudioAlert() {
+      unlockAudio();
+      playChime('med');
+      speakTR('Sıvı Denge sesli hatırlatma testi başarılı.');
+      sendSystemNotification('SıvıDenge Test', 'Sesli ve görsel bildirimler aktif.');
+      showToast('Ses testi çalındı 🔊');
+    }
+
+    // --- UYKU & UYANMA TAKİBİ ---
+    function startSleep() {
+      unlockAudio();
+      const hm = nowHM();
+      state.activeSleepStart = { ts: Date.now(), time: hm, dateKey: todayKey() };
+      const day = getDay();
+      day.bedTime = hm;
+      saveState();
+      renderAll();
+      showToast(`İyi uykular 🌙 (${hm} uyku başlatıldı)`);
+      if (state.settings.voiceEnabled) speakTR('İyi uykular. Uyku takibi başlatıldı.');
+    }
+
+    function markWakeUp() {
+      unlockAudio();
+      const day = getDay();
+      const hm = nowHM();
+      day.wakeTime = hm;
+
+      let sleepMsg = '';
+      if (state.activeSleepStart) {
+        const diffMin = Math.round((Date.now() - state.activeSleepStart.ts) / 60000);
+        if (diffMin >= 30 && diffMin <= 18 * 60) {
+          day.sleepMinutes = diffMin;
+          day.bedTime = state.activeSleepStart.time;
+          sleepMsg = ` (${fmtDuration(diffMin)} uyudun)`;
+        }
+        state.activeSleepStart = null;
+      }
+
+      saveState();
+      renderAll();
+      showToast(`Günaydın! ${hm} baz alındı${sleepMsg}`);
+      if (state.settings.voiceEnabled) {
+        speakTR(`Günaydın. ${sleepMsg ? fmtDuration(day.sleepMinutes) + ' uyudunuz.' : ''} Bugünkü sıvı planınız sağ kalbinizi yormayacak şekilde ayarlandı.`);
+      }
+    }
+
+    function manualWakeTime(val) {
+      if (!val) return;
+      getDay().wakeTime = val;
+      saveState();
+      renderAll();
+      showToast(`Uyanma saati ${val} olarak güncellendi`);
+    }
+
+    // --- SAĞ KALP KORUMALI DİNAMİK YENİDEN HESAPLAMA ---
+    function buildDynamicSafePlan() {
+      const day = getDay();
+      const { optMl, maxMl, medWaterMl, autoMedWater, sleepHours, maxHourlyMl, maxSingleSipMl } = state.settings;
+      const nowMin = hmToMin(nowHM());
+      const items = [];
+
+      // 1. İlaçları ekle ve henüz alınmamış ilaçların su bütçesini hesapla
+      const medMinutes = [];
+      let untakenMedsCount = 0;
+      state.meds.forEach(m => {
+        const min = hmToMin(m.time);
+        medMinutes.push(min);
+        const isTaken = day.medStatus[m.id] === 'taken';
+        const isMissed = day.medStatus[m.id] === 'missed';
+        if (!isTaken && !isMissed) untakenMedsCount++;
+        items.push({
+          key: `med_${m.id}_${m.time}`,
+          type: 'med',
+          medId: m.id,
+          min,
+          time: m.time,
+          title: `💊 ${m.name} (${m.dose})`,
+          ml: autoMedWater ? medWaterMl : 0,
+          done: isTaken
+        });
+      });
+
+      const totalDrank = day.fluids.reduce((a, b) => a + b.ml, 0);
+      const reservedMedWater = autoMedWater ? untakenMedsCount * medWaterMl : 0;
+      const rawRemainingNeeded = Math.max(0, optMl - totalDrank - reservedMedWater);
+
+      const meta = {
+        status: 'waiting', // waiting | sleeping | done | cutoff | ok | capped
+        text: '',
+        cls: ''
+      };
+
+      if (state.activeSleepStart) {
+        meta.status = 'sleeping';
+        meta.cls = '';
+        meta.text = `🌙 Uyku modundasın (${state.activeSleepStart.time} itibarıyla). Uyandığında "☀️ Kalktım" butonuna basarak yeni planı başlat.`;
+        items.sort((a, b) => a.min - b.min);
+        return { items, meta };
+      }
+
+      if (!day.wakeTime) {
+        items.sort((a, b) => a.min - b.min);
+        return { items, meta };
+      }
+
+      // 2. Kalan uyanık süreyi hesapla (yatmadan 60 dk önce su kesilir)
+      const wakeMin = hmToMin(day.wakeTime);
+      const targetSleepH = Number(sleepHours || 8);
+      const awakeHours = Math.max(8, Math.min(20, 24 - targetSleepH));
+      const plannedBedMin = wakeMin + awakeHours * 60;
+      const cutoffMin = Math.min(23 * 60 + 30, plannedBedMin - 60);
+      const startMin = Math.max(nowMin + 10, wakeMin);
+
+      if (totalDrank >= maxMl) {
+        meta.status = 'done';
+        meta.cls = 'warn';
+        meta.text = `⚠️ Günlük üst limite (${maxMl} ml) ulaşıldı. Ek su planlanmadı; sadece zorunlu ilaç yudumu al.`;
+        items.sort((a, b) => a.min - b.min);
+        return { items, meta };
+      }
+
+      if (rawRemainingNeeded < 40) {
+        meta.status = 'done';
+        meta.cls = 'ok';
+        meta.text = `✅ Optimum hedefe (${optMl} ml) ulaşıldı! Kalan vakitte sadece ilaç suların ve küçük yudumlar yeterli.`;
+        items.sort((a, b) => a.min - b.min);
+        return { items, meta };
+      }
+
+      if (startMin >= cutoffMin) {
+        meta.status = 'cutoff';
+        meta.cls = 'warn';
+        meta.text = `🌙 Uyku öncesi 1 saatlik dinlenme penceresindesin (${minToHM(cutoffMin)} sonrası). Gece sağ kalp yükünü artırmamak için kalan ${rawRemainingNeeded} ml zorlanmadı.`;
+        items.sort((a, b) => a.min - b.min);
+        return { items, meta };
+      }
+
+      // 3. SAĞ KALP KORUMA TAVANI (Saatlik max ml & tek sefer max yudum)
+      const remainingMin = cutoffMin - startMin;
+      const remainingHours = remainingMin / 60;
+      const safeHourly = Number(maxHourlyMl || 220);
+      const safeSip = Number(maxSingleSipMl || 180);
+
+      const safeMaxDistributable = Math.floor(remainingHours * safeHourly);
+      const actualToDistribute = Math.min(rawRemainingNeeded, safeMaxDistributable);
+      const isCapped = rawRemainingNeeded > safeMaxDistributable + 25;
+      const deferredMl = isCapped ? Math.round(rawRemainingNeeded - actualToDistribute) : 0;
+
+      if (actualToDistribute >= 40) {
+        // İki su arası en az 45 dk bırak (ani yüklenmeyi önle)
+        const maxSlotsByTime = Math.max(1, Math.floor(remainingMin / 45) + 1);
+        const desiredSlots = Math.ceil(actualToDistribute / safeSip);
+        const slotCount = Math.min(maxSlotsByTime, Math.max(1, desiredSlots));
+        const mlPerSlot = Math.min(safeSip, Math.max(50, Math.round((actualToDistribute / slotCount) / 5) * 5));
+        const stepMin = slotCount > 1 ? remainingMin / (slotCount - 1) : 0;
+
+        for (let i = 0; i < slotCount; i++) {
+          let m = Math.round(startMin + i * stepMin);
+          // İlaç saatine ±15 dk yakınsa 20 dk kaydır
+          if (medMinutes.some(mm => Math.abs(mm - m) <= 15)) {
+            m = Math.min(cutoffMin, m + 20);
+          }
+          const tStr = minToHM(m);
+          items.push({
+            key: `water_${tStr}_${mlPerSlot}`,
+            type: 'water',
+            min: m,
+            time: tStr,
+            title: `💧 Dinamik Su`,
+            ml: mlPerSlot,
+            done: false
+          });
+        }
+
+        const hourlyRate = Math.round(actualToDistribute / Math.max(0.5, remainingHours));
+        if (isCapped) {
+          meta.status = 'capped';
+          meta.cls = 'warn';
+          meta.text = `🛡️ Sağ Kalp Koruması Devrede: Gecikmeyi tek seferde yüklemeden saatlik max ${safeHourly} ml ile sınırlandı. Kalan ${remainingHours.toFixed(1)} saatte ${actualToDistribute} ml planlandı (${deferredMl} ml ertelendi).`;
+        } else {
+          meta.status = 'ok';
+          meta.cls = '';
+          meta.text = `🛡️ Güvenli Tempo: Kalan ${actualToDistribute} ml, ${minToHM(cutoffMin)} saatine kadar ~${hourlyRate} ml/saat hızla ${slotCount} küçük porsiyona yayıldı.`;
+        }
+      }
+
+      items.sort((a, b) => a.min - b.min);
+      return { items, meta };
+    }
+
+    // --- ZAMANLAYICI ---
+    function checkScheduledAlerts() {
+      if (state.activeSleepStart) return;
+      const day = getDay();
+      const curHM = nowHM();
+      const { items } = buildDynamicSafePlan();
+
+      for (const item of items) {
+        if (item.time === curHM && !day.firedAlerts.includes(item.key)) {
+          if (item.type === 'med' && day.medStatus[item.medId]) continue;
+          day.firedAlerts.push(item.key);
+          saveState();
+          triggerAlarm(item);
+          break;
+        }
+      }
+      updateNextReminderLabel(items);
+    }
+
+    function triggerAlarm(item) {
+      const banner = document.getElementById('alarmBanner');
+      const titleEl = document.getElementById('alarmTitle');
+      const descEl = document.getElementById('alarmDesc');
+      const actBtn = document.getElementById('alarmActionBtn');
+
+      if (item.type === 'med') {
+        titleEl.textContent = `💊 İlaç Saati (${item.time})`;
+        descEl.textContent = item.title.replace('💊 ', '') + (item.ml ? ` (+${item.ml} ml su)` : '');
+        actBtn.textContent = '✓ İçtim';
+        actBtn.onclick = () => { setMedStatus(item.medId, 'taken'); dismissAlarm(); };
+        playChime('med');
+        speakTR(`İlaç saati geldi. ${item.title.replace('💊 ', '')} almanız gerekiyor.`);
+        sendSystemNotification('İlaç Saati', descEl.textContent);
+      } else {
+        titleEl.textContent = `💧 Su Zamanı (${item.time})`;
+        descEl.textContent = `Yavaş yudumlarla: ${item.ml} ml`;
+        actBtn.textContent = `+${item.ml} ml Ekle`;
+        actBtn.onclick = () => { addFluid('Planlı Su', item.ml); dismissAlarm(); };
+        playChime('water');
+        speakTR(`Su içme zamanı. Yavaş yudumlarla ${item.ml} mililitre su içebilirsiniz.`);
+        sendSystemNotification('Su Zamanı', `Yavaş yudumlarla ${item.ml} ml`);
+      }
+      banner.classList.add('show');
+    }
+
+    function dismissAlarm() { document.getElementById('alarmBanner').classList.remove('show'); }
+
+    function updateNextReminderLabel(plan) {
+      const nowM = hmToMin(nowHM());
+      const next = plan.find(p => p.min >= nowM && !p.done);
+      const badge = document.getElementById('nextReminderBadge');
+      if (state.activeSleepStart) { badge.textContent = '🌙 Uyku Modu'; return; }
+      if (!next) { badge.textContent = getDay().wakeTime ? 'Bugünkü plan tamam' : 'Önce "Kalktım"a bas'; return; }
+      const diff = next.min - nowM;
+      const h = Math.floor(diff / 60), m = diff % 60;
+      badge.textContent = `Sonraki: ${next.time} (${h > 0 ? h + 's ' + m + 'd' : m + ' dk'})`;
+    }
+
+    // --- TABS & ACTIONS ---
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
+      if (name !== 'camera') stopCamera();
+      if (name === 'camera') populateArSelect();
+      if (name === 'settings') { render7DayChart(); render7DaySleep(); }
+    }
+
+    function setRatio(r) {
+      activeRatio = r;
+      document.querySelectorAll('.ratio-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.r) === r));
+      renderQuickCups();
+    }
+
+    function addFluid(name, ml, medId = null) {
+      unlockAudio();
+      const amount = Math.round(Number(ml));
+      if (!amount || amount <= 0) return;
+      getDay().fluids.unshift({ id: 'f_' + Date.now() + Math.random().toString(36).slice(2,5), ts: nowHM(), name, ml: amount, medId });
+      saveState();
+      renderAll();
+      showToast(`+${amount} ml eklendi • Plan güncellendi`);
+    }
+
+    function addCustomMl() {
+      const inp = document.getElementById('customMlInput');
+      const val = Number(inp.value);
+      if (!val || val <= 0) return showToast('Geçerli bir ml girin');
+      addFluid('Özel Giriş', val);
+      inp.value = '';
+    }
+
+    function undoLastFluid() {
+      const day = getDay();
+      if (!day.fluids.length) return showToast('Geri alınacak kayıt yok');
+      const removed = day.fluids.shift();
+      saveState();
+      renderAll();
+      showToast(`Geri alındı: -${removed.ml} ml`);
+    }
+
+    function deleteFluid(id) {
+      const day = getDay();
+      day.fluids = day.fluids.filter(f => f.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function toggleSetting(key, val) {
+      unlockAudio();
+      state.settings[key] = val;
+      saveState();
+      renderAll();
+    }
+
+    function setMedStatus(medId, status) {
+      unlockAudio();
+      const day = getDay();
+      const prev = day.medStatus[medId];
+      const med = state.meds.find(m => m.id === medId);
+      if (!med) return;
+
+      if (prev === status) {
+        delete day.medStatus[medId];
+        day.fluids = day.fluids.filter(f => f.medId !== medId);
+        saveState();
+        renderAll();
+        return;
+      }
+
+      day.medStatus[medId] = status;
+      if (status === 'taken') {
+        if (state.settings.autoMedWater && !day.fluids.some(f => f.medId === medId)) {
+          day.fluids.unshift({ id: 'f_med_' + Date.now(), ts: nowHM(), name: `İlaç Suyu (${med.name})`, ml: state.settings.medWaterMl, medId });
+          showToast(`${med.name}: İçtim (+${state.settings.medWaterMl} ml)`);
+        } else showToast(`${med.name}: İçtim`);
+      } else {
+        day.fluids = day.fluids.filter(f => f.medId !== medId);
+        showToast(`${med.name}: İçmedim`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function addMed() {
+      const name = document.getElementById('newMedName').value.trim();
+      const dose = document.getElementById('newMedDose').value.trim() || '1 doz';
+      const time = document.getElementById('newMedTime').value || '09:00';
+      if (!name) return showToast('İlaç adı girin');
+      state.meds.push({ id: 'm_' + Date.now(), name, dose, time });
+      state.meds.sort((a, b) => a.time.localeCompare(b.time));
+      document.getElementById('newMedName').value = '';
+      document.getElementById('newMedDose').value = '';
+      saveState();
+      renderAll();
+      showToast('İlaç eklendi ve plan güncellendi');
+    }
+
+    function deleteMed(id) {
+      if (!confirm('Bu ilacı listeden silmek istiyor musunuz?')) return;
+      state.meds = state.meds.filter(m => m.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // --- CUPS & AR ---
+    function addCup() {
+      const name = document.getElementById('newCupName').value.trim();
+      const ml = Math.round(Number(document.getElementById('newCupMl').value));
+      const shape = document.getElementById('newCupShape').value;
+      if (!name || !ml || ml < 10) return showToast('Ad ve geçerli ml girin');
+      state.cups.push({ id: 'c_' + Date.now(), name, ml, shape });
+      document.getElementById('newCupName').value = '';
+      document.getElementById('newCupMl').value = '';
+      saveState();
+      renderAll();
+      showToast(`${name} (${ml} ml) eklendi`);
+    }
+
+    function deleteCup(id) {
+      if (state.cups.length <= 1) return showToast('En az 1 bardak kalmalı');
+      state.cups = state.cups.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function populateArSelect() {
+      const sel = document.getElementById('arCupSelect');
+      const prev = sel.value;
+      sel.innerHTML = state.cups.map(c => `<option value="${c.id}">${SHAPE_ICONS[c.shape] || '🥛'} ${escapeHtml(c.name)} (${c.ml} ml)</option>`).join('');
+      if (prev && state.cups.some(c => c.id === prev)) sel.value = prev;
+      else if (state.cups[2]) sel.value = state.cups[2].id;
+      updateArUI();
+    }
+
+    function getSelectedArCup() {
+      return state.cups.find(c => c.id === document.getElementById('arCupSelect').value) || state.cups[0];
+    }
+
+    function setArPercent(val) {
+      arPercent = Math.max(5, Math.min(100, Math.round(Number(val))));
+      document.getElementById('arRange').value = arPercent;
+      updateArUI();
+    }
+
+    function updateArUI() {
+      const cup = getSelectedArCup();
+      if (!cup) return;
+      document.getElementById('arCupFrame').className = 'ar-cup-frame' + (cup.shape !== 'glass' ? ' shape-' + cup.shape : '');
+      const ml = Math.round((cup.ml * arPercent) / 100);
+      document.getElementById('arLiquid').style.height = arPercent + '%';
+      document.getElementById('arReadout').textContent = `${ml} ml (%${arPercent})`;
+      document.getElementById('arCommitText').textContent = `Günlüğe Ekle (+${ml} ml)`;
+    }
+
+    async function toggleCamera() {
+      if (cameraStream) return stopCamera();
+      if (!navigator.mediaDevices?.getUserMedia) return showToast('Kamera desteklenmiyor');
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        document.getElementById('arVideo').srcObject = cameraStream;
+        document.getElementById('camToggleBtn').textContent = 'Kamerayı Kapat';
+      } catch { showToast('Kamera izni alınamadı (manuel ölçek aktif)'); }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+        document.getElementById('arVideo').srcObject = null;
+        document.getElementById('camToggleBtn').textContent = 'Kamerayı Başlat';
+      }
+    }
+
+    function commitArMeasurement() {
+      const cup = getSelectedArCup();
+      const ml = Math.round((cup.ml * arPercent) / 100);
+      addFluid(`AR • ${cup.name} (%${arPercent})`, ml);
+      stopCamera();
+      switchTab('home');
+    }
+
+    (function setupArDrag() {
+      const stage = document.getElementById('arStage');
+      let dragging = false;
+      function updateFromClientY(y) {
+        const rect = document.getElementById('arCupFrame').getBoundingClientRect();
+        setArPercent(((rect.bottom - y) / rect.height) * 100);
+      }
+      stage.addEventListener('pointerdown', e => { dragging = true; updateFromClientY(e.clientY); });
+      window.addEventListener('pointermove', e => { if (dragging) updateFromClientY(e.clientY); });
+      window.addEventListener('pointerup', () => { dragging = false; });
+    })();
+
+    // --- SETTINGS & EXPORT ---
+    function saveSettings() {
+      const minMl = Math.max(300, Number(document.getElementById('setMin').value) || 1500);
+      const optMl = Math.max(minMl, Number(document.getElementById('setOpt').value) || 1750);
+      const maxMl = Math.max(optMl, Number(document.getElementById('setMax').value) || 2000);
+      const medWaterMl = Math.max(0, Number(document.getElementById('setMedWater').value) || 50);
+      const sleepHours = Math.max(4, Math.min(14, Number(document.getElementById('setSleepHours').value) || 8));
+      const maxHourlyMl = Math.max(100, Math.min(350, Number(document.getElementById('setMaxHourly').value) || 220));
+      const maxSingleSipMl = Math.max(80, Math.min(250, Number(document.getElementById('setMaxSip').value) || 180));
+      state.settings = { ...state.settings, minMl, optMl, maxMl, medWaterMl, sleepHours, maxHourlyMl, maxSingleSipMl };
+      saveState();
+      renderAll();
+      showToast('Ayarlar ve koruma limitleri kaydedildi');
+    }
+
+    function exportJSON() {
+      downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), `sividenge-yedek-${todayKey()}.json`);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (!data.settings || !data.days) throw new Error();
+          state = data;
+          saveState();
+          renderAll();
+          showToast('Yedek yüklendi');
+        } catch { showToast('Geçersiz yedek dosyası'); }
+      };
+      r.readAsText(file);
+      e.target.value = '';
+    }
+
+    function exportCSV() {
+      const rows = [['Tarih', 'Yatış', 'Uyanma', 'Uyku (dk)', 'Toplam Sıvı (ml)', 'Alınan İlaç', 'Toplam İlaç']];
+      Object.keys(state.days).sort().forEach(k => {
+        const d = state.days[k];
+        const sum = (d.fluids || []).reduce((a, b) => a + b.ml, 0);
+        const taken = Object.values(d.medStatus || {}).filter(v => v === 'taken').length;
+        rows.push([k, d.bedTime || '-', d.wakeTime || '-', d.sleepMinutes || '-', sum, taken, state.meds.length]);
+      });
+      downloadBlob(new Blob(['\uFEFF' + rows.map(r => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8' }), `sividenge-rapor-${todayKey()}.csv`);
+    }
+
+    function downloadBlob(blob, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    // --- RENDER ---
+    function renderQuickCups() {
+      document.getElementById('quickCupsGrid').innerHTML = state.cups.map(c => {
+        const eff = Math.round(c.ml * activeRatio);
+        return `
+          <button class="cup-btn" onclick="addFluid('${escapeHtml(c.name)}${activeRatio < 1 ? ' (%' + Math.round(activeRatio*100) + ')' : ''}', ${eff})">
+            <div class="cup-ico">${SHAPE_ICONS[c.shape] || '🥛'}</div>
+            <div class="cup-meta">
+              <div class="cup-name">${escapeHtml(c.name)}</div>
+              <div class="cup-ml">+${eff} ml</div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function render7DayChart() {
+      const { minMl, maxMl } = state.settings;
+      const daysTr = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+      let html = '';
+      for (let i = -6; i <= 0; i++) {
+        const k = todayKey(i);
+        const dObj = new Date(); dObj.setDate(dObj.getDate() + i);
+        const sum = (state.days[k]?.fluids || []).reduce((a, b) => a + b.ml, 0);
+        const pct = Math.min(100, Math.round((sum / Math.max(maxMl, 1)) * 100));
+        let col = 'var(--blue)';
+        if (sum > maxMl) col = 'var(--red)';
+        else if (sum >= maxMl - 150) col = 'var(--amber)';
+        else if (sum >= minMl) col = 'var(--green)';
+        html += `<div class="bar-col"><div class="bar-num">${sum ? (sum/1000).toFixed(1)+'L' : '-'}</div><div class="bar-track"><div class="bar-val" style="height:${pct}%; background:${col}"></div></div><div class="bar-lbl">${daysTr[dObj.getDay()]}</div></div>`;
+      }
+      document.getElementById('chart7').innerHTML = html;
+    }
+
+    function render7DaySleep() {
+      const daysTr = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+      let html = '', listHtml = '', totalSleep = 0, count = 0;
+      for (let i = -6; i <= 0; i++) {
+        const k = todayKey(i);
+        const dObj = new Date(); dObj.setDate(dObj.getDate() + i);
+        const d = state.days[k];
+        const mins = d?.sleepMinutes || 0;
+        if (mins > 0) { totalSleep += mins; count++; }
+        const hrs = mins ? (mins / 60).toFixed(1) : 0;
+        const pct = Math.min(100, Math.round((mins / (10 * 60)) * 100));
+        const col = mins >= 420 ? 'var(--indigo)' : (mins > 0 ? 'var(--amber)' : 'var(--surface-2)');
+        html += `<div class="bar-col"><div class="bar-num">${mins ? hrs+'s' : '-'}</div><div class="bar-track"><div class="bar-val" style="height:${pct}%; background:${col}"></div></div><div class="bar-lbl">${daysTr[dObj.getDay()]}</div></div>`;
+        if (d && (d.bedTime || d.wakeTime || d.sleepMinutes)) {
+          listHtml = `<div class="log-item"><div class="log-left"><strong>${k}</strong><span class="log-time">Yatış: ${d.bedTime || '-'} • Uyanış: ${d.wakeTime || '-'}</span></div><strong style="color:var(--indigo)">${fmtDuration(d.sleepMinutes)}</strong></div>` + listHtml;
+        }
+      }
+      document.getElementById('sleepChart7').innerHTML = html;
+      document.getElementById('avgSleepBadge').textContent = count ? `Ort: ${fmtDuration(Math.round(totalSleep / count))}` : 'Kayıt yok';
+      document.getElementById('sleepLogList').innerHTML = listHtml || '<div class="empty">Gece "🌙 Yatıyorum", sabah "☀️ Kalktım" dediğinde uyku süren otomatik kaydedilir.</div>';
+    }
+
+    function renderPlan() {
+      const { items, meta } = buildDynamicSafePlan();
+      const nowM = hmToMin(nowHM());
+      const nextIdx = items.findIndex(p => p.min >= nowM && !p.done);
+      const list = document.getElementById('planList');
+      const shield = document.getElementById('shieldStatus');
+
+      if (meta.text) {
+        shield.style.display = 'block';
+        shield.className = 'shield-box ' + (meta.cls || '');
+        shield.textContent = meta.text;
+      } else {
+        shield.style.display = 'none';
+      }
+
+      if (!items.length) {
+        list.innerHTML = '<div class="empty">Plan oluşturmak için "☀️ Kalktım" butonuna bas.</div>';
+      } else {
+        list.innerHTML = items.map((p, idx) => {
+          const isPast = p.min < nowM;
+          const cls = `plan-item ${p.type === 'med' ? 'is-med' : ''} ${idx === nextIdx ? 'is-next' : ''} ${isPast || p.done ? 'is-past' : ''}`;
+          const actionHtml = p.type === 'med'
+            ? (p.done ? '<span style="color:var(--green); font-weight:700">✓ Alındı</span>' : `<button class="btn btn-ghost btn-sm" onclick="setMedStatus('${p.medId}','taken')">İçtim</button>`)
+            : `<button class="btn btn-ghost btn-sm" onclick="addFluid('Planlı Su', ${p.ml})">+${p.ml} ml</button>`;
+          return `<div class="${cls}"><span class="plan-time">${p.time}</span><span class="plan-label">${escapeHtml(p.title)}</span>${actionHtml}</div>`;
+        }).join('');
+      }
+      updateNextReminderLabel(items);
+    }
+
+    function renderAll() {
+      const { minMl, optMl, maxMl, medWaterMl, autoMedWater, sleepHours, maxHourlyMl, maxSingleSipMl, soundEnabled, voiceEnabled } = state.settings;
+      const day = getDay();
+      const total = day.fluids.reduce((a, b) => a + b.ml, 0);
+
+      document.getElementById('todayBadge').textContent = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', weekday: 'short' });
+
+      // Wake/Sleep Banner
+      const wakeBox = document.getElementById('wakeBox');
+      if (state.activeSleepStart) {
+        wakeBox.classList.add('sleeping');
+        document.getElementById('wakeTitle').textContent = `🌙 Uyku Modu (${state.activeSleepStart.time})`;
+        document.getElementById('wakeSubtitle').textContent = 'Sabah "☀️ Kalktım" dediğinde uyku süren hesaplanıp plan kurulacak.';
+        document.getElementById('wakeBtn').textContent = '☀️ Kalktım';
+        document.getElementById('sleepBtn').style.display = 'none';
+      } else {
+        wakeBox.classList.remove('sleeping');
+        document.getElementById('sleepBtn').style.display = 'inline-flex';
+        if (day.wakeTime) {
+          const awakeH = 24 - Number(sleepHours || 8);
+          const bedHM = minToHM(hmToMin(day.wakeTime) + awakeH * 60);
+          const sleepTxt = day.sleepMinutes ? ` • Uyku: ${fmtDuration(day.sleepMinutes)}` : '';
+          document.getElementById('wakeTitle').textContent = `☀️ Uyanış: ${day.wakeTime}${sleepTxt}`;
+          document.getElementById('wakeSubtitle').textContent = `Hedef yatış: ${bedHM} (su kesimi 1 sa önce)`;
+          document.getElementById('wakeBtn').textContent = 'Güncelle';
+        } else {
+          document.getElementById('wakeTitle').textContent = '☀️ Güne Başlamaya Hazır mısın?';
+          document.getElementById('wakeSubtitle').textContent = 'Uyandığında bas; sağ kalbi yormadan suyu yayalım.';
+          document.getElementById('wakeBtn').textContent = '☀️ Kalktım';
+        }
+      }
+
+      // Gauge
+      document.getElementById('totalMl').textContent = `${total} ml`;
+      document.getElementById('targetLabel').textContent = `Hedef: ${optMl} ml`;
+      document.getElementById('remainMax').textContent = total <= maxMl ? `${maxMl - total} ml` : `+${total - maxMl} ml aşım`;
+      document.getElementById('remainOpt').textContent = total <= optMl ? `${optMl - total} ml kaldı` : 'Hedefe ulaşıldı';
+      document.getElementById('tickMin').textContent = `Alt: ${minMl}`;
+      document.getElementById('tickOpt').textContent = `Opt: ${optMl}`;
+      document.getElementById('tickMax').textContent = `Tavan: ${maxMl}`;
+
+      let color = '#38bdf8', badgeTxt = 'Alt Sınır Altında', badgeCls = 'st-low';
+      if (total > maxMl) { color = '#ef4444'; badgeTxt = 'Üst Limit Aşıldı!'; badgeCls = 'st-over'; }
+      else if (total >= maxMl - 150) { color = '#f59e0b'; badgeTxt = 'Üst Limite Yakın'; badgeCls = 'st-warn'; }
+      else if (total >= minMl) { color = '#22c55e'; badgeTxt = 'İdeal Denge Bölgesi'; badgeCls = 'st-ok'; }
+
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = badgeTxt; badge.className = 'status-badge ' + badgeCls;
+      const ring = document.getElementById('ringProgress');
+      ring.style.strokeDashoffset = 314.16 * (1 - Math.min(1, total / Math.max(maxMl, 1)));
+      ring.style.stroke = color;
+      const fill = document.getElementById('bandFill');
+      fill.style.width = `${Math.min(100, (total / Math.max(maxMl, 1)) * 100)}%`;
+      fill.style.background = color;
+
+      // Meds
+      const takenCount = state.meds.filter(m => day.medStatus[m.id] === 'taken').length;
+      document.getElementById('medSummaryMini').textContent = `${takenCount} / ${state.meds.length}`;
+      document.getElementById('medProgressText').textContent = `${takenCount} / ${state.meds.length} Alındı`;
+      document.getElementById('autoMedWaterToggle').checked = autoMedWater;
+      document.getElementById('medWaterLbl').textContent = medWaterMl;
+
+      renderPlan();
+      renderQuickCups();
+
+      document.getElementById('logCount').textContent = `${day.fluids.length} kayıt`;
+      document.getElementById('fluidLogList').innerHTML = day.fluids.length ? day.fluids.map(f => `
+        <div class="log-item">
+          <div class="log-left"><strong>${escapeHtml(f.name)}</strong><span class="log-time">${f.ts}</span></div>
+          <div class="log-right"><strong style="color:var(--blue)">+${f.ml} ml</strong><button class="del-btn" onclick="deleteFluid('${f.id}')">✕</button></div>
+        </div>`).join('') : '<div class="empty">Bugün henüz sıvı kaydı girilmedi.</div>';
+
+      document.getElementById('medList').innerHTML = state.meds.length ? state.meds.map(m => {
+        const st = day.medStatus[m.id];
+        return `
+          <div class="med-card">
+            <div class="med-top">
+              <div><div class="med-name">${escapeHtml(m.name)}</div><div class="med-dose">${escapeHtml(m.dose)}</div></div>
+              <div class="med-time">⏰ ${escapeHtml(m.time)}</div>
+            </div>
+            <div class="med-actions">
+              <button class="med-btn ${st === 'taken' ? 'taken-active' : ''}" onclick="setMedStatus('${m.id}', 'taken')">✓ İçtim</button>
+              <button class="med-btn ${st === 'missed' ? 'missed-active' : ''}" onclick="setMedStatus('${m.id}', 'missed')">✕ İçmedim</button>
+              <button class="del-btn" onclick="deleteMed('${m.id}')">🗑</button>
+            </div>
+          </div>`;
+      }).join('') : '<div class="empty">Henüz ilaç saati eklenmedi.</div>';
+
+      document.getElementById('cupsManageList').innerHTML = state.cups.map(c => `
+        <div class="log-item">
+          <div class="log-left"><strong>${SHAPE_ICONS[c.shape] || '🥛'} ${escapeHtml(c.name)}</strong><span class="log-time">Tam kapasite: ${c.ml} ml</span></div>
+          <button class="del-btn" onclick="deleteCup('${c.id}')">🗑</button>
+        </div>`).join('');
+
+      document.getElementById('setMin').value = minMl;
+      document.getElementById('setOpt').value = optMl;
+      document.getElementById('setMax').value = maxMl;
+      document.getElementById('setMedWater').value = medWaterMl;
+      document.getElementById('setSleepHours').value = sleepHours;
+      document.getElementById('setMaxHourly').value = maxHourlyMl;
+      document.getElementById('setMaxSip').value = maxSingleSipMl;
+      document.getElementById('setWakeTime').value = day.wakeTime || '';
+      document.getElementById('soundToggle').checked = soundEnabled;
+      document.getElementById('voiceToggle').checked = voiceEnabled;
+    }
+
+    renderAll();
+    populateArSelect();
+    setInterval(checkScheduledAlerts, 15000);
+    setInterval(renderPlan, 60000); // Her dakika dinamik planı tazele
+  </script>
+</body>
+</html>

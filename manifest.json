@@ -1,0 +1,19 @@
+{
+  "name": "SıvıDenge - Sıvı ve İlaç Takibi",
+  "short_name": "SıvıDenge",
+  "description": "DORV/ASD/VSD/PAH için akıllı sıvı bütçesi, ilaç ve AR bardak takibi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230b1120'/%3E%3Cpath d='M96 34 C96 34 46 92 46 124 A50 50 0 0 0 146 124 C146 92 96 34 96 34 Z' fill='%2338bdf8'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
